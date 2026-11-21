@@ -34,6 +34,12 @@ SEMANA_07/
 SEMANA_08/
 SEMANA_09/
 SEMANA_10/
+SEMANA_11/
 build_semana*.py
 capturar_semana*.py
 generar_evidencias_semana08.py
+capturar_pantallas_semana11.py
+generar_instrumentos_semana11.py
+
+# Base descartable de las sesiones de usabilidad (Semana 11)
+db_sesion.sqlite3
