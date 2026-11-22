@@ -2,6 +2,7 @@
 {% block titulo %}{{ evento.nombre }} - Sistema Iglesia{% endblock %}
 {% block contenido %}
 <h1>{{ evento.nombre }}</h1>
+<div class="tabla-scroll">
 <table>
   <tr><th>Descripción</th><td>{{ evento.descripcion|default:"—" }}</td></tr>
   <tr><th>Fecha</th><td>{{ evento.fecha|date:"d/m/Y" }}</td></tr>
@@ -11,6 +12,7 @@
   <tr><th>Tipo</th><td>{{ evento.tipo|default:"—" }}</td></tr>
   <tr><th>Responsable</th><td>{{ evento.responsable|default:"—" }}</td></tr>
 </table>
+</div>
 
 <p>
   {% if permisos.puede_editar_eventos %}
@@ -18,10 +20,11 @@
   <a class="boton" href="{% url 'eventos:asistencia_registrar' evento.pk %}">Registrar asistencia</a>
   {% endif %}
   <a class="boton" href="{% url 'eventos:lista_asistencias' evento.pk %}">Ver todas las asistencias</a>
-  {% if permisos.es_admin %}<a class="cancelar" href="{% url 'eventos:eliminar' evento.pk %}">Eliminar evento</a>{% endif %}
+  {% if permisos.es_admin %}<a class="peligro" href="{% url 'eventos:eliminar' evento.pk %}">Eliminar evento</a>{% endif %}
 </p>
 
 <h2>Asistencias ({{ total_asistentes }} asistente{{ total_asistentes|pluralize:"s" }})</h2>
+<div class="tabla-scroll">
 <table>
   <thead>
     <tr><th>ID</th><th>Miembro</th><th>Fecha</th><th>Estado</th><th>Observaciones</th><th>Acciones</th></tr>
@@ -41,6 +44,7 @@
     {% endfor %}
   </tbody>
 </table>
+</div>
 
 <p><a class="cancelar" href="{% url 'eventos:lista' %}">Volver a eventos</a></p>
 {% endblock %}

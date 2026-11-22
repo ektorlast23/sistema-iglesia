@@ -2,34 +2,43 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block titulo %}Sistema Iglesia{% endblock %}</title>
   <style>
     body { font-family: Arial, sans-serif; margin: 0; color: #222; }
-    header { background: #1F4E79; color: #fff; padding: 12px 20px; }
+    header { background: #1F4E79; color: #fff; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     header span.titulo { font-weight: bold; font-size: 18px; }
-    header .usuario { float: right; display: flex; align-items: center; gap: 10px; font-size: 14px; }
+    header .usuario { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 14px; }
     header .usuario .rol { background: rgba(255, 255, 255, .18); padding: 2px 8px; border-radius: 10px; font-size: 12px; }
     header .usuario form { margin: 0; }
     header .usuario button { background: transparent; border: 1px solid rgba(255, 255, 255, .6); color: #fff; padding: 3px 10px; border-radius: 6px; cursor: pointer; font-size: 13px; }
     header .usuario button:hover { background: rgba(255, 255, 255, .15); }
-    nav { background: #EAF2FF; padding: 10px 20px; }
-    nav a { margin-right: 15px; color: #1F4E79; text-decoration: none; }
+    nav { background: #EAF2FF; padding: 10px 20px; display: flex; flex-wrap: wrap; gap: 4px 15px; }
+    nav a { color: #1F4E79; text-decoration: none; padding: 4px 0; }
+    nav a[aria-current="page"] { font-weight: bold; text-decoration: underline; text-underline-offset: 4px; }
     main { padding: 20px; }
     table { border-collapse: collapse; width: 100%; }
     th, td { border: 1px solid #999; padding: 8px; text-align: left; }
     th { background: #1F4E79; color: #fff; }
+    .tabla-scroll { overflow-x: auto; }
+    .tabla-scroll th { white-space: nowrap; }
     .badge { padding: 2px 8px; border-radius: 8px; color: #fff; font-size: 12px; }
-    .activo { background: #2E7D32; } .inactivo { background: #999; } .visitante { background: #1565C0; }
-    .disponible { background: #2E7D32; } .mantenimiento { background: #EF6C00; } .baja { background: #999; }
-    .prestado { background: #1565C0; } .devuelto { background: #999; } .atrasado { background: #C62828; }
+    .activo { background: #2E7D32; } .inactivo { background: #5F6368; } .visitante { background: #1565C0; }
+    .disponible { background: #2E7D32; } .mantenimiento { background: #B45309; } .baja { background: #5F6368; }
+    .prestado { background: #1565C0; } .devuelto { background: #5F6368; } .atrasado { background: #C62828; }
     .messages { list-style: none; padding: 0; }
     .messages li { padding: 8px; margin-bottom: 8px; }
     .success { background: #E8F5E9; border: 1px solid #2E7D32; }
     .error { background: #FFEBEE; border: 1px solid #C62828; }
     .boton { background: #1F4E79; color: #fff; padding: 8px 16px; border: none; cursor: pointer; text-decoration: none; display: inline-block; }
-    .cancelar { background: #777; color: #fff; padding: 8px 16px; text-decoration: none; display: inline-block; }
+    .cancelar { background: #666; color: #fff; padding: 8px 16px; text-decoration: none; display: inline-block; }
+    .peligro { background: #B3261E; color: #fff; padding: 8px 16px; border: none; cursor: pointer; text-decoration: none; display: inline-block; }
     form p { margin-bottom: 12px; }
     label { display: block; font-weight: bold; }
+    form p:has(input[required]) > label::after,
+    form p:has(select[required]) > label::after { content: " *"; color: #C62828; }
+    input, select, textarea { max-width: 100%; }
+    input:disabled, select:disabled { background: #F1F3F5; color: #444; }
     .errorlist { color: #C62828; }
     h1 { margin-top: 0; }
     h2 { color: #1F4E79; margin-top: 28px; }
@@ -51,9 +60,20 @@
     .dos-columnas { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
     .panel { border: 1px solid #D6E2F0; border-radius: 10px; padding: 16px; background: #fff; }
     .panel h2 { margin-top: 0; }
-    .vacio { color: #777; font-style: italic; }
+    .vacio { color: #666; font-style: italic; }
     @media (max-width: 900px) { .dos-columnas { grid-template-columns: 1fr; } .grid-tarjetas { grid-template-columns: repeat(2, 1fr); } .grid-acciones { grid-template-columns: repeat(2, 1fr); } .grid-tarjetas .tarjeta-alerta { grid-column: 1 / -1; } }
-    @media (max-width: 600px) { .grid-tarjetas { grid-template-columns: 1fr; } .grid-acciones { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) {
+      header { padding: 10px 14px; }
+      header span.titulo { font-size: 16px; }
+      nav { padding: 8px 14px; gap: 2px 14px; }
+      main { padding: 14px; }
+      h1 { font-size: 22px; }
+      h2 { font-size: 19px; }
+      th, td { padding: 6px; font-size: 14px; }
+      .boton, .cancelar, .peligro { padding: 8px 12px; }
+      .grid-tarjetas { grid-template-columns: 1fr; }
+      .grid-acciones { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -71,12 +91,12 @@
     {% endif %}
   </header>
   <nav>
-    <a href="/">Dashboard</a>
-    <a href="{% url 'miembros:lista' %}">Miembros</a>
-    <a href="{% url 'inventario:lista' %}">Inventario</a>
-    <a href="{% url 'eventos:lista' %}">Eventos</a>
-    <a href="{% url 'reportes:indice' %}">Reportes</a>
-    {% if user.is_staff %}<a href="/admin/">Administración</a>{% endif %}
+    <a href="/" {% if request.path == "/" %}aria-current="page"{% endif %}>Panel</a>
+    <a href="{% url 'miembros:lista' %}" {% if request.resolver_match.namespace == "miembros" %}aria-current="page"{% endif %}>Miembros</a>
+    <a href="{% url 'inventario:lista' %}" {% if request.resolver_match.namespace == "inventario" %}aria-current="page"{% endif %}>Inventario</a>
+    <a href="{% url 'eventos:lista' %}" {% if request.resolver_match.namespace == "eventos" %}aria-current="page"{% endif %}>Eventos</a>
+    <a href="{% url 'reportes:indice' %}" {% if request.resolver_match.namespace == "reportes" %}aria-current="page"{% endif %}>Reportes</a>
+    {% if user.is_staff %}<a href="/admin/" {% if request.resolver_match.namespace == "admin" %}aria-current="page"{% endif %}>Administración</a>{% endif %}
   </nav>
   <main>
     {% if messages %}

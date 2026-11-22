@@ -10,6 +10,7 @@
   <a class="cancelar" href="{% url 'eventos:detalle' evento.pk %}">Volver al evento</a>
 </p>
 
+<div class="tabla-scroll">
 <table>
   <thead>
     <tr><th>ID</th><th>Miembro</th><th>Fecha</th><th>Estado</th><th>Observaciones</th><th>Acciones</th></tr>
@@ -29,6 +30,7 @@
     {% endfor %}
   </tbody>
 </table>
+</div>
 
 <p><strong>Total de asistentes:</strong> {{ total_asistentes }}</p>
 {% endblock %}

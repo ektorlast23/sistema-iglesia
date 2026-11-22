@@ -44,6 +44,7 @@
 {% for seccion in reporte.secciones %}
 <h2>{{ seccion.titulo }}</h2>
 {% if seccion.filas %}
+<div class="tabla-scroll">
 <table>
   <thead>
     <tr>{% for c in seccion.cabecera %}<th>{{ c }}</th>{% endfor %}</tr>
@@ -54,6 +55,7 @@
     {% endfor %}
   </tbody>
 </table>
+</div>
 {% else %}
 <p>Sin datos para los filtros seleccionados.</p>
 {% endif %}

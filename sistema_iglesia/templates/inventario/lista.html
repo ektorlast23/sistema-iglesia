@@ -13,6 +13,7 @@
   {% if q %}<a class="cancelar" href="{% url 'inventario:lista' %}">Limpiar</a>{% endif %}
 </form>
 
+<div class="tabla-scroll">
 <table>
   <thead>
     <tr>
@@ -36,4 +37,5 @@
     {% endfor %}
   </tbody>
 </table>
+</div>
 {% endblock %}

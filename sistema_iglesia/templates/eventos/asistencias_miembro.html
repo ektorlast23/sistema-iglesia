@@ -17,6 +17,7 @@
 
 {% if miembro %}
 <h2>Historial de {{ miembro }}</h2>
+<div class="tabla-scroll">
 <table>
   <thead>
     <tr><th>Evento</th><th>Fecha</th><th>Lugar</th><th>Estado</th><th>Observaciones</th></tr>
@@ -35,6 +36,7 @@
     {% endfor %}
   </tbody>
 </table>
+</div>
 {% endif %}
 
 <p><a class="cancelar" href="{% url 'eventos:lista' %}">Volver a eventos</a></p>
