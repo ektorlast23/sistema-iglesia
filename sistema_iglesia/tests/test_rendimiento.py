@@ -53,7 +53,10 @@ class ConsultasConstantes(BaseSistema):
         respuesta, despues = contar_consultas(self.client, url)
 
         self.assertEqual(respuesta.status_code, 200)
-        self.assertContains(respuesta, "Miembro29")
+        # El listado esta paginado: la primera pagina trae 20 de los 34.
+        pagina = respuesta.context["miembros"]
+        self.assertEqual(pagina.paginator.count, 34)
+        self.assertEqual(len(pagina), 20)
         self.assertEqual(despues, base, "la lista de miembros hace N+1")
 
     def test_lista_de_eventos_no_crece_con_los_registros(self):

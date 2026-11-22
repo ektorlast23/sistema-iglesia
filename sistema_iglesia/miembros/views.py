@@ -6,6 +6,8 @@ relacionaran con los miembros.
 """
 
 from django.contrib import messages
+from django.core.paginator import Paginator
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .forms import MiembroForm
@@ -13,9 +15,21 @@ from .models import Miembro
 
 
 def lista(request):
-    """Consultar: tabla con todos los miembros registrados."""
+    """Consultar: tabla de miembros con busqueda y paginacion."""
+    q = (request.GET.get("q") or "").strip()
     miembros = Miembro.objects.select_related("familia").order_by("apellidos", "nombres")
-    return render(request, "miembros/lista.html", {"miembros": miembros})
+    if q:
+        miembros = miembros.filter(
+            Q(nombres__icontains=q)
+            | Q(apellidos__icontains=q)
+            | Q(telefono__icontains=q)
+            | Q(email__icontains=q)
+        )
+    paginador = Paginator(miembros, 20)
+    pagina = paginador.get_page(request.GET.get("pagina"))
+    return render(
+        request, "miembros/lista.html", {"miembros": pagina, "q": q}
+    )
 
 
 def registrar(request):
@@ -39,9 +53,13 @@ def registrar(request):
 
 
 def detalle(request, pk):
-    """Ver detalles: informacion individual de un miembro."""
+    """Ver detalles: informacion individual del miembro."""
     miembro = get_object_or_404(Miembro.objects.select_related("familia"), pk=pk)
-    return render(request, "miembros/detalle.html", {"miembro": miembro})
+    return render(
+        request,
+        "miembros/detalle.html",
+        {"miembro": miembro, "total_asistencias": miembro.asistencias.count()},
+    )
 
 
 def editar(request, pk):

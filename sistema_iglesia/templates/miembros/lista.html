@@ -3,6 +3,19 @@
 {% block contenido %}
 <h1>Miembros</h1>
 {% if permisos.puede_editar_miembros %}<p><a class="boton" href="{% url 'miembros:registrar' %}">+ Nuevo miembro</a></p>{% endif %}
+
+<form method="get">
+  <label for="q">Buscar por nombre, apellido, teléfono o correo</label>
+  <input type="text" id="q" name="q" value="{{ q }}" placeholder="Ej: Carmen, 7000, torres@">
+  <button class="boton" type="submit">Buscar</button>
+  {% if q %}<a class="cancelar" href="{% url 'miembros:lista' %}">Limpiar</a>{% endif %}
+</form>
+
+<p class="subtitulo">
+  {{ miembros.paginator.count }} miembro{{ miembros.paginator.count|pluralize }}{% if q %} para "{{ q }}"{% endif %}.
+</p>
+
+<div class="tabla-scroll">
 <table>
   <thead>
     <tr><th>ID</th><th>Nombre</th><th>Teléfono</th><th>Estado</th></tr>
@@ -12,12 +25,25 @@
     <tr>
       <td>{{ m.id|stringformat:"02d" }}</td>
       <td><a href="{% url 'miembros:detalle' m.pk %}">{{ m.nombres }} {{ m.apellidos }}</a></td>
-      <td>{{ m.telefono|default:"—" }}</td>
+      <td>{{ m.telefono|default:"-" }}</td>
       <td><span class="badge {{ m.estado }}">{{ m.get_estado_display }}</span></td>
     </tr>
     {% empty %}
-    <tr><td colspan="4">No hay miembros registrados.</td></tr>
+    <tr><td colspan="4">No se encontraron miembros{% if q %} para "{{ q }}"{% endif %}.</td></tr>
     {% endfor %}
   </tbody>
 </table>
+</div>
+
+{% if miembros.paginator.num_pages > 1 %}
+<p>
+  {% if miembros.has_previous %}
+  <a class="cancelar" href="?{% if q %}q={{ q|urlencode }}&amp;{% endif %}pagina={{ miembros.previous_page_number }}">Anterior</a>
+  {% endif %}
+  <span>Página {{ miembros.number }} de {{ miembros.paginator.num_pages }}</span>
+  {% if miembros.has_next %}
+  <a class="cancelar" href="?{% if q %}q={{ q|urlencode }}&amp;{% endif %}pagina={{ miembros.next_page_number }}">Siguiente</a>
+  {% endif %}
+</p>
+{% endif %}
 {% endblock %}
