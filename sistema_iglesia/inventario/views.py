@@ -85,8 +85,33 @@ def editar(request, pk):
     )
 
 
+def _devolver(request, prestamo: Prestamo) -> None:
+    """Marca el prestamo como devuelto y avisa el resultado."""
+    if prestamo.estado == "prestado":
+        prestamo.estado = "devuelto"
+        prestamo.fecha_devolucion_real = timezone.localdate()
+        prestamo.save(update_fields=["estado", "fecha_devolucion_real"])
+        messages.success(
+            request, f"Devolución registrada de {prestamo.cantidad} x {prestamo.equipo}."
+        )
+    else:
+        messages.info(request, "Ese préstamo ya estaba devuelto.")
+
+
 def prestamos(request):
-    """Registro y listado de prestamos de equipos."""
+    """Registro y listado de prestamos de equipos.
+
+    La devolucion tambien se puede hacer desde esta pantalla: el boton de cada
+    prestamo activo envia ``devolver_id`` y evita tener que ir a otra pagina
+    para el mismo tramite.
+    """
+    if request.method == "POST" and request.POST.get("devolver_id"):
+        prestamo_id = _entero(request.POST.get("devolver_id"))
+        if prestamo_id is None:
+            raise Http404("Préstamo inexistente")
+        _devolver(request, get_object_or_404(Prestamo, pk=prestamo_id))
+        return redirect("inventario:prestamos")
+
     if request.method == "POST":
         form = PrestamoForm(request.POST)
         if form.is_valid():
@@ -114,16 +139,7 @@ def devoluciones(request):
         prestamo_id = _entero(request.POST.get("prestamo_id"))
         if prestamo_id is None:
             raise Http404("Préstamo inexistente")
-        prestamo = get_object_or_404(Prestamo, pk=prestamo_id)
-        if prestamo.estado == "prestado":
-            prestamo.estado = "devuelto"
-            prestamo.fecha_devolucion_real = timezone.localdate()
-            prestamo.save(update_fields=["estado", "fecha_devolucion_real"])
-            messages.success(
-                request, f"Devolución registrada de {prestamo.cantidad} x {prestamo.equipo}."
-            )
-        else:
-            messages.info(request, "Ese préstamo ya estaba devuelto.")
+        _devolver(request, get_object_or_404(Prestamo, pk=prestamo_id))
         return redirect("inventario:devoluciones")
     activos = Prestamo.objects.filter(estado="prestado").select_related("equipo", "miembro")
     return render(request, "inventario/devoluciones.html", {"prestamos": activos})

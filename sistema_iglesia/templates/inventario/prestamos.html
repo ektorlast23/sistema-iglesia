@@ -14,10 +14,11 @@
 {% endif %}
 
 <h2>Préstamos registrados</h2>
+<div class="tabla-scroll">
 <table>
   <thead>
     <tr><th>ID</th><th>Equipo</th><th>Miembro</th><th>Cantidad</th>
-        <th>Préstamo</th><th>Devolución prevista</th><th>Estado</th></tr>
+        <th>Préstamo</th><th>Devolución prevista</th><th>Estado</th><th>Acción</th></tr>
   </thead>
   <tbody>
     {% for p in prestamos %}
@@ -26,13 +27,23 @@
       <td><a href="{% url 'inventario:detalle' p.equipo.pk %}">{{ p.equipo }}</a></td>
       <td>{{ p.miembro }}</td>
       <td>{{ p.cantidad }}</td>
-      <td>{{ p.fecha_prestamo }}</td>
-      <td>{{ p.fecha_devolucion_prevista }}</td>
+      <td>{{ p.fecha_prestamo|date:"d/m/Y" }}</td>
+      <td>{{ p.fecha_devolucion_prevista|date:"d/m/Y" }}</td>
       <td><span class="badge {{ p.estado }}">{{ p.get_estado_display }}</span>{% if p.atrasado %} (atrasado){% endif %}</td>
+      <td>
+        {% if p.estado == "prestado" and permisos.puede_editar_inventario %}
+        <form method="post" style="display:inline">
+          {% csrf_token %}
+          <input type="hidden" name="devolver_id" value="{{ p.pk }}">
+          <button class="boton" type="submit" title="Devolver {{ p.equipo }} a {{ p.miembro }}">Devolver</button>
+        </form>
+        {% else %}-{% endif %}
+      </td>
     </tr>
     {% empty %}
-    <tr><td colspan="7">Aún no hay préstamos registrados.</td></tr>
+    <tr><td colspan="8">Aún no hay préstamos registrados.</td></tr>
     {% endfor %}
   </tbody>
 </table>
+</div>
 {% endblock %}

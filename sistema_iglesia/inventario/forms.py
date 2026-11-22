@@ -39,6 +39,11 @@ class EquipoForm(forms.ModelForm):
         cantidad = self.cleaned_data.get("cantidad")
         if cantidad is None or cantidad < 1:
             raise forms.ValidationError("La cantidad debe ser al menos 1.")
+        if self.instance.pk and cantidad < self.instance.cantidad_prestada:
+            raise forms.ValidationError(
+                f"Hay {self.instance.cantidad_prestada} unidad(es) prestada(s); "
+                "la cantidad total no puede quedar por debajo de eso."
+            )
         return cantidad
 
 

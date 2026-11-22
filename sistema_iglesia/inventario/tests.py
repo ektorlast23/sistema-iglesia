@@ -191,3 +191,80 @@ class PrestamoMiembroInactivoTests(TestCase):
         self.assertTrue(form.is_valid(), form.errors)
         ids = set(form.fields["miembro"].queryset.values_list("pk", flat=True))
         self.assertIn(self.inactivo.pk, ids)
+
+
+class ValidacionesDeInventarioTests(TestCase):
+    """Semana 11: el stock no puede quedar descuadrado al editar un equipo."""
+
+    def setUp(self):
+        self.miembro = Miembro.objects.create(nombres="Ana", apellidos="Activa")
+        self.equipo = Equipo.objects.create(
+            nombre="Consola", categoria="sonido", cantidad=3, estado="disponible"
+        )
+
+    def test_no_permite_bajar_la_cantidad_por_debajo_de_lo_prestado(self):
+        Prestamo.objects.create(
+            equipo=self.equipo,
+            miembro=self.miembro,
+            cantidad=2,
+            fecha_prestamo=date.today(),
+            fecha_devolucion_prevista=date.today() + timedelta(days=5),
+        )
+        datos = {
+            "nombre": self.equipo.nombre,
+            "categoria": self.equipo.categoria,
+            "cantidad": 1,
+            "estado": "disponible",
+            "ubicacion": "",
+            "descripcion": "",
+        }
+        form = EquipoForm(data=datos, instance=self.equipo)
+        self.assertFalse(form.is_valid())
+        self.assertIn("cantidad", form.errors)
+
+        datos["cantidad"] = 2
+        form = EquipoForm(data=datos, instance=self.equipo)
+        self.assertTrue(form.is_valid(), form.errors)
+
+    def test_devolucion_desde_el_listado_de_prestamos(self):
+        prestamo = Prestamo.objects.create(
+            equipo=self.equipo,
+            miembro=self.miembro,
+            cantidad=1,
+            fecha_prestamo=date.today(),
+            fecha_devolucion_prevista=date.today() + timedelta(days=5),
+        )
+        r = self.client.post(
+            reverse("inventario:prestamos"), {"devolver_id": prestamo.pk}
+        )
+        self.assertRedirects(r, reverse("inventario:prestamos"))
+        prestamo.refresh_from_db()
+        self.equipo.refresh_from_db()
+        self.assertEqual(prestamo.estado, "devuelto")
+        self.assertEqual(self.equipo.cantidad_disponible, 3)
+
+    def test_devolver_un_prestamo_inexistente_da_404(self):
+        for valor in (99999, "texto"):
+            with self.subTest(valor=valor):
+                r = self.client.post(
+                    reverse("inventario:prestamos"), {"devolver_id": valor}
+                )
+                self.assertEqual(r.status_code, 404)
+
+    def test_las_fechas_se_muestran_en_formato_corto(self):
+        Prestamo.objects.create(
+            equipo=self.equipo,
+            miembro=self.miembro,
+            cantidad=1,
+            fecha_prestamo=date(2026, 11, 10),
+            fecha_devolucion_prevista=date(2026, 11, 17),
+        )
+        for url in (
+            reverse("inventario:prestamos"),
+            reverse("inventario:devoluciones"),
+        ):
+            with self.subTest(url=url):
+                r = self.client.get(url)
+                self.assertContains(r, "10/11/2026")
+                self.assertContains(r, "17/11/2026")
+                self.assertNotContains(r, "10 de noviembre de 2026")
