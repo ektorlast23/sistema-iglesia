@@ -6,7 +6,7 @@
 <p>También se eliminarán las asistencias registradas para este evento.</p>
 <form method="post">
   {% csrf_token %}
-  <button class="boton" type="submit">Confirmar eliminación</button>
+  <button class="peligro" type="submit">Confirmar eliminación</button>
   <a class="cancelar" href="{% url 'eventos:detalle' evento.pk %}">Cancelar</a>
 </form>
 {% endblock %}

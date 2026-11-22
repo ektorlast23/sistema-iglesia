@@ -210,7 +210,11 @@ class FormularioAsistencia(BaseSistema):
 
     def test_duplicado_en_el_mismo_evento_se_rechaza(self):
         form = AsistenciaForm(
-            data=self.datos(miembro=self.ana.pk, evento=self.culto.pk)
+            data=self.datos(
+                miembro=self.ana.pk,
+                evento=self.culto.pk,
+                fecha=self.culto.fecha.isoformat(),
+            )
         )
         self.assertFalse(form.is_valid())
         self.assertIn("__all__", form.errors)
@@ -218,8 +222,14 @@ class FormularioAsistencia(BaseSistema):
 
     def test_editar_la_misma_asistencia_no_es_duplicado(self):
         existente = Asistencia.objects.get(miembro=self.ana, evento=self.culto)
-        form = AsistenciaForm(data=self.datos(miembro=self.ana.pk, evento=self.culto.pk),
-                              instance=existente)
+        form = AsistenciaForm(
+            data=self.datos(
+                miembro=self.ana.pk,
+                evento=self.culto.pk,
+                fecha=self.culto.fecha.isoformat(),
+            ),
+            instance=existente,
+        )
         self.assertTrue(form.is_valid(), form.errors)
 
     def test_miembro_inactivo_se_rechaza(self):

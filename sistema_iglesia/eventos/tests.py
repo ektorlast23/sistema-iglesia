@@ -143,6 +143,45 @@ class FormularioTests(TestCase):
         self.assertFalse(form.is_valid())
         self.assertIn("__all__", form.errors)
 
+    def test_asistencia_form_fija_evento_y_fecha(self):
+        form = AsistenciaForm(evento=self.evento)
+        self.assertTrue(form.fields["evento"].disabled)
+        self.assertEqual(form.fields["evento"].initial, self.evento)
+        self.assertEqual(form.initial["fecha"], self.evento.fecha)
+        self.assertEqual(list(form.fields["evento"].queryset), [self.evento])
+
+    def test_asistencia_form_rechaza_una_fecha_de_otro_dia(self):
+        form = AsistenciaForm(
+            data={
+                "miembro": self.miembro.pk,
+                "evento": self.evento.pk,
+                "fecha": "2026-10-26",
+                "estado": "presente",
+                "observaciones": "",
+            },
+            evento=self.evento,
+        )
+        self.assertFalse(form.is_valid())
+        self.assertIn("fecha", form.errors)
+        self.assertIn("25/10/2026", form.errors["fecha"][0])
+
+    def test_asistencia_form_ignora_el_evento_que_llega_en_el_post(self):
+        otro_evento = Evento.objects.create(
+            nombre="Vigilia", fecha=date(2026, 11, 6)
+        )
+        form = AsistenciaForm(
+            data={
+                "miembro": self.miembro.pk,
+                "evento": otro_evento.pk,
+                "fecha": "2026-10-25",
+                "estado": "presente",
+                "observaciones": "",
+            },
+            evento=self.evento,
+        )
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(form.cleaned_data["evento"], self.evento)
+
 
 class VistaTests(TestCase):
     def setUp(self):
@@ -238,6 +277,56 @@ class VistaTests(TestCase):
         )
         self.assertEqual(r.status_code, 200)
         self.assertContains(r, "Registrar asistencia")
+
+    def test_formulario_asistencia_fija_evento_y_fecha(self):
+        r = self.client.get(
+            reverse("eventos:asistencia_registrar", args=[self.evento.pk])
+        )
+        form = r.context["form"]
+        self.assertTrue(form.fields["evento"].disabled)
+        self.assertEqual(form.initial["fecha"], self.evento.fecha)
+
+    def test_asistencia_se_guarda_en_el_evento_de_la_url(self):
+        otro_evento = Evento.objects.create(
+            nombre="Vigilia", fecha=date(2026, 11, 6)
+        )
+        r = self.client.post(
+            reverse("eventos:asistencia_registrar", args=[self.evento.pk]),
+            {
+                "miembro": self.otro_miembro.pk,
+                # Un POST armado a mano puede mandar otro evento: se ignora.
+                "evento": otro_evento.pk,
+                "fecha": "2026-10-25",
+                "estado": "presente",
+                "observaciones": "",
+            },
+        )
+        self.assertEqual(r.status_code, 302)
+        self.assertTrue(
+            Asistencia.objects.filter(
+                miembro=self.otro_miembro, evento=self.evento
+            ).exists()
+        )
+        self.assertFalse(
+            Asistencia.objects.filter(
+                miembro=self.otro_miembro, evento=otro_evento
+            ).exists()
+        )
+
+    def test_asistencia_con_fecha_distinta_no_se_guarda(self):
+        r = self.client.post(
+            reverse("eventos:asistencia_registrar", args=[self.evento.pk]),
+            {
+                "miembro": self.otro_miembro.pk,
+                "evento": self.evento.pk,
+                "fecha": "2026-10-26",
+                "estado": "presente",
+                "observaciones": "",
+            },
+        )
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("fecha", r.context["form"].errors)
+        self.assertEqual(Asistencia.objects.count(), 1)
 
     def test_registrar_asistencia_guarda_en_bd(self):
         r = self.client.post(

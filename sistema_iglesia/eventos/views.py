@@ -8,8 +8,6 @@ Semana 10: `detalle` y `lista_asistencias` evaluan el queryset una sola vez
 provocaba `count()` mas la iteracion de la plantilla.
 """
 
-from datetime import date
-
 from django.contrib import messages
 from django.db.models import Q
 from django.http import Http404
@@ -121,17 +119,17 @@ def asistencia_registrar(request, evento_id):
     """Registrar la asistencia de un miembro a un evento."""
     evento = get_object_or_404(Evento, pk=evento_id)
     if request.method == "POST":
-        form = AsistenciaForm(request.POST)
+        form = AsistenciaForm(request.POST, evento=evento)
         if form.is_valid():
             asistencia = form.save()
             messages.success(
                 request,
-                f"Asistencia registrada para {asistencia.miembro} en {evento.nombre}.",
+                f"Asistencia registrada para {asistencia.miembro} en {asistencia.evento}.",
             )
             return redirect("eventos:detalle", pk=evento.pk)
         messages.error(request, "Revisa los errores del formulario.")
     else:
-        form = AsistenciaForm(initial={"evento": evento, "fecha": date.today()})
+        form = AsistenciaForm(evento=evento, initial={"fecha": evento.fecha})
     return render(
         request,
         "eventos/asistencia_form.html",
