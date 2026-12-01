@@ -97,6 +97,7 @@ La suite usa SQLite en memoria para no requerir permisos de creación en MySQL. 
 ## Documentación
 
 - Manual de Usuario, Manual Técnico y Guía de Instalación: `SEMANA_12/` (Word, con capturas de la interfaz).
+- Taller de capacitación (guía del instructor, cuadernillo, evaluación y registro): `SEMANA_13/`.
 - Reglas de negocio y diccionario de datos: `docs/`.
 - Bitácora del proyecto: `SESION_LOG.md`.
 
@@ -111,8 +112,8 @@ La suite usa SQLite en memoria para no requerir permisos de creación en MySQL. 
 
 ## Estado del proyecto
 
-- **Semanas 1–12 completadas**: análisis, modelo de datos, UI/UX, estructura base, CRUD de miembros, inventario, eventos/asistencia, reportes, pruebas, optimización, evaluación heurística de usabilidad y documentación (manual de usuario, manual técnico y guía de instalación).
-- **Pendiente**: sesiones de usabilidad con personal de la iglesia, H16 (tablas anchas en teléfono), base de datos de producción, despliegue y respaldos (semana 14).
+- **Semanas 1-13 completadas**: análisis, modelo de datos, UI/UX, estructura base, CRUD de miembros, inventario, eventos/asistencia, reportes, pruebas, optimización, evaluación heurística de usabilidad, documentación y preparación del taller de capacitación (materiales, entorno aislado y ensayo de los ocho ejercicios).
+- **Pendiente**: sesión del taller con administradores y secretarios, sesiones de usabilidad con personal de la iglesia, H16 (tablas anchas en teléfono), carga del historial, base de datos de producción, despliegue y respaldos (semana 14).
 
 ## Autor
 
