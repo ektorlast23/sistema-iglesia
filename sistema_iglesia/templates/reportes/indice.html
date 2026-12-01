@@ -5,7 +5,7 @@
 <h1>Reportes y estadísticas</h1>
 <p>Consultas agregadas sobre la base de datos, disponibles en pantalla, PDF y Excel.</p>
 
-<table style="margin-bottom: 24px; width: auto;">
+<table class="tabla-auto">
   <tr>
     <th>Miembros</th>
     <th>Eventos</th>
@@ -21,9 +21,9 @@
 </table>
 
 {% for r in reportes %}
-<div style="border: 1px solid #c8d4e0; border-left: 6px solid #1F4E79; padding: 14px 16px; margin-bottom: 14px;">
-  <h2 style="margin: 0 0 4px; font-size: 18px;">{{ r.titulo }}</h2>
-  <p style="margin: 0 0 10px;">{{ r.descripcion }}</p>
+<div class="panel reporte">
+  <h2>{{ r.titulo }}</h2>
+  <p>{{ r.descripcion }}</p>
   <a class="boton" href="{% url 'reportes:detalle' r.clave %}">Ver reporte</a>
   <a class="cancelar" href="{% url 'reportes:exportar' r.clave 'pdf' %}">PDF</a>
   <a class="cancelar" href="{% url 'reportes:exportar' r.clave 'xlsx' %}">Excel</a>
